@@ -1,0 +1,25 @@
+# Build & release artifacts
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go test & workspace artifacts
+*.test
+*.out
+coverage.txt
+go.work
+go.work.sum
+
+# Local hk state
+/.hk/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,42 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+local fast = new Mapping<String, Step> {
+  ["gofmt"] {
+    glob = "*.go"
+    check = "gofmt -s -l {{files}}"
+    fix = "gofmt -s -w {{files}}"
+  }
+  ["trailing-whitespace"] = Builtins.trailing_whitespace
+  ["newlines"] = Builtins.newlines
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+}
+
+local full = new Mapping<String, Step> {
+  ...fast
+  ["golangci-lint"] = Builtins.golangci_lint
+  ["staticcheck"] = Builtins.staticcheck
+  ["go-test"] {
+    glob = "*.go"
+    check = "go test -race ./..."
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stage = true
+    stash = "git"
+    steps = fast
+  }
+  ["pre-push"] {
+    steps = full
+  }
+  ["check"] {
+    steps = full
+  }
+  ["fix"] {
+    fix = true
+    steps = fast
+  }
+}

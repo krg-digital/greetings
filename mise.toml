@@ -1,0 +1,46 @@
+[tools]
+go = "1.27"
+golangci-lint = "latest"
+hk = "latest"
+pkl = "latest"
+staticcheck = "latest"
+
+[tasks.setup]
+description = "Install tools and configure hk Git hooks"
+run = [
+  "mise install",
+  "hk install --mise",
+]
+
+[tasks.run]
+description = "Run the greetings CLI"
+run = "go run ./cmd/greetings"
+
+[tasks.test]
+description = "Run all unit tests with race detection"
+run = "go test -race -v ./..."
+
+[tasks.ci]
+description = "Run all repository checks and tests"
+run = [
+  "hk check --all",
+  "go test -race ./...",
+]
+
+[tasks.build]
+description = "Build binary for current OS/architecture"
+run = "go build -o bin/greetings ./cmd/greetings"
+
+[tasks.release]
+description = "Cross-compile release binaries for Linux and macOS"
+run = [
+  "mkdir -p dist",
+  "GOOS=linux GOARCH=amd64 go build -ldflags='-s -w' -o dist/greetings-linux-amd64 ./cmd/greetings",
+  "GOOS=linux GOARCH=arm64 go build -ldflags='-s -w' -o dist/greetings-linux-arm64 ./cmd/greetings",
+  "GOOS=darwin GOARCH=amd64 go build -ldflags='-s -w' -o dist/greetings-darwin-amd64 ./cmd/greetings",
+  "GOOS=darwin GOARCH=arm64 go build -ldflags='-s -w' -o dist/greetings-darwin-arm64 ./cmd/greetings",
+]
+
+[tasks.clean]
+description = "Remove build and release artifacts"
+run = "rm -rf bin dist"
